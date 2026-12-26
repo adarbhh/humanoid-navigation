@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
@@ -37,5 +39,6 @@ ax.grid(axis='y', color='#DDD', linewidth=0.5, linestyle='--')
 ax.legend(fontsize=11, framealpha=0.7)
 
 plt.tight_layout()
-plt.savefig(r'C:\Users\Adar\Desktop\robotics assignment\report\chart_collision_rate_comparison.png', dpi=150, bbox_inches='tight')
+OUT = Path(__file__).resolve().parent / 'chart_collision_rate_comparison.png'
+plt.savefig(OUT, dpi=150, bbox_inches='tight')
 print("Saved.")
