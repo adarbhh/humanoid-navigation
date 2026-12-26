@@ -633,9 +633,9 @@ ensuring the results reflect genuine generalisation rather than memorisation.
 <h3 style="color:#0071e3;font-size:.9rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin:0 0 10px;">
 Key Findings</h3>
 <ul style="color:#3a3a3c;font-size:.95rem;line-height:1.8;margin:0 0 20px;padding-left:20px;">
-<li><strong>Perfect reliability:</strong> 100% solve rate with zero stuck events across all {n} seeds confirms the system is ready for unsupervised operation in structured environments.</li>
+<li><strong>Perfect reliability:</strong> 100% solve rate with zero stuck events across all {n} seeds confirms the system is reliable on 10&times;10 mazes in simulation. It is <strong>not yet</strong> ready for unsupervised operation (see the Verdict, section 14).</li>
 <li><strong>Consistent navigation quality:</strong> Mean path efficiency of ~84% and final goal error under 40 cm demonstrate stable, production-grade performance regardless of maze topology.</li>
-<li><strong>Localisation is the limiting factor:</strong> Dead-reckoning drift grows with episode duration and is the sole root cause of any near-miss timeouts. No planning or control failures were observed.</li>
+<li><strong>Localisation is the main risk:</strong> Dead-reckoning drift grows with episode duration, so it is the first thing expected to limit longer runs. No timeouts occurred in these {n} seeds, and no planning or control failures were observed.</li>
 <li><strong>Data pipeline is sound:</strong> All sensor streams maintained target frame rates, schema validation passed on every episode, and the simulation is fully deterministic and crash-safe.</li>
 </ul>
 
@@ -761,7 +761,7 @@ Next Steps</h3>
 <li>Zero stuck events means the recovery logic was never triggered in production conditions, confirming the pure-pursuit controller combined with BFS waypoints is robust enough to navigate all maze topologies without getting trapped.</li>
 <li>The recovery rate panel shows no data precisely because there were no stuck events to recover from. This is the best possible outcome for this chart.</li>
 </ul>
-<div class='importance'><b>Importance:</b> A stuck robot in a real warehouse or hospital corridor is a service outage. Zero stuck events across {n} seeds demonstrates the system is safe to operate unsupervised.</div>
+<div class='importance'><b>Importance:</b> A stuck robot in a real warehouse or hospital corridor is a service outage. Zero stuck events across {n} seeds shows the robot never stalled in these tests; this does not by itself make it safe to operate unsupervised (see the Verdict, section 14).</div>
 </div>
 <div class='analysis'>
 <h4>Recovery Rate</h4>
@@ -817,7 +817,7 @@ Next Steps</h3>
 <div class='analysis'>
 <h4>Localisation Drift</h4>
 <ul>
-<li>Drift is expressed as a percentage of total path length, making it comparable across seeds with different maze sizes. Mean drift of <strong>{drft_arr.mean():.1f}%</strong> means the robot drifts {drft_arr.mean():.1f} cm per meter traveled.</li>
+<li>Drift is expressed as a percentage of total path length, making it comparable across seeds with different maze sizes. Mean drift of <strong>{drft_arr.mean():.2f}%</strong> means the robot drifts {drft_arr.mean():.2f} cm per meter traveled.</li>
 <li>Low drift percentage confirms the odometry model is well calibrated. The robot's commanded velocity closely matches its actual displacement at each control step.</li>
 <li>Seeds with higher drift tend to be longer runs with more turns, where accumulated yaw error translates into larger position displacement over time.</li>
 </ul>
@@ -869,10 +869,10 @@ Next Steps</h3>
 <h4>Failure Taxonomy</h4>
 <ul>
 <li>The pie chart classifies every episode by its outcome: success, timeout, stuck, or wall collision. A dominant success sector across {n} seeds confirms the system is consistently reliable.</li>
-<li>Any timeout episodes are attributed to localisation drift causing goal misdetection rather than the robot getting lost or stuck. The robot reaches the goal area but the estimated position is too far off to trigger goal detection.</li>
-<li>Zero stuck and zero wall collision failures confirm the primary failure mode is purely localisation drift, not a controller or planning deficiency.</li>
+<li>No timeout episodes occurred in these {n} seeds, so there is no observed failure cause to explain. If longer or larger mazes did cause timeouts, the most likely cause would be localisation drift causing goal misdetection (the robot reaches the goal area but its estimated position is too far off to trigger goal detection). This is an expectation, not an observed result.</li>
+<li>Zero timeout, zero stuck and zero wall-collision failures were recorded, so no failure mode was observed in this evaluation. Localisation drift is the expected limit on longer runs; no controller or planning deficiency was observed.</li>
 </ul>
-<div class='importance'><b>Importance:</b> Failure taxonomy identifies where engineering effort should be focused. Knowing that all failures trace to localisation drift rather than planning or control problems tells us exactly which subsystem to improve next.</div>
+<div class='importance'><b>Importance:</b> Failure taxonomy identifies where engineering effort should be focused. With no failures observed, localisation drift (the expected limit on longer runs) is the subsystem to improve next.</div>
 </div>
 <div class='analysis'>
 <h4>MTBF (Mean Time Between Failures)</h4>
@@ -935,8 +935,8 @@ Next Steps</h3>
 </table>
 """,
 
-        """<h2>12. Dominant Failure Mode</h2>
-<p>All timeouts trace to <b>localisation drift causing goal misdetection</b>.</p>
+        """<h2>12. Expected Failure Mode (Not Observed)</h2>
+<p>No timeouts or other failures occurred in this evaluation. The most likely limit on longer runs is <b>localisation drift causing goal misdetection</b>, through two mechanisms:</p>
 <ol>
 <li><b>Yaw accumulation.</b> Gyro noise (&sigma;=0.005 rad/s, seeded) integrates
 linearly; over 200 s heading error &asymp; &plusmn;1&deg;, displacing position
@@ -945,8 +945,8 @@ linearly; over 200 s heading error &asymp; &plusmn;1&deg;, displacing position
 the localiser (commanded-velocity) misses the jump, injecting a fixed error
 per contact event.</li>
 </ol>
-<p>Secondary: tight U-turns in dead-ends — pure-pursuit is slow to reverse,
-and accumulated drift can trap the robot in a corner.</p>
+<p>Secondary (also not observed): tight U-turns in dead-ends — pure-pursuit is slow to reverse,
+and accumulated drift could trap the robot in a corner.</p>
 """,
 
         """<h2>13. Tradeoffs</h2>
