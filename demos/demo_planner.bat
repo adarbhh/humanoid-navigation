@@ -1,6 +1,9 @@
 @echo off
 setlocal
 
+REM Run from the repository root so relative paths (runner.py, ...) resolve
+cd /d "%~dp0.."
+
 set SEED=%1
 if "%SEED%"=="" set SEED=42
 
