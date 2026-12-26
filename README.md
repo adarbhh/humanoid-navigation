@@ -43,7 +43,7 @@ make demo SEED=42
 
 **Windows:**
 ```
-demo.bat 42
+demos\demo.bat 42
 ```
 
 A MuJoCo viewer opens. The robot navigates a maze it has never seen, in real time.
@@ -89,6 +89,8 @@ Open `report/kpi_report.html` in any browser. No server required.
 ├── Makefile                   # All entry points
 ├── setup.bat / setup.sh       # One-command environment setup
 │
+├── demos/                     # Windows demo launchers (.bat), run from anywhere
+│
 ├── maze/                      # Seeded procedural maze generator
 ├── navigation/                # Full navigation stack
 │   ├── occupancy_grid.py      # LiDAR-based occupancy mapping
@@ -102,7 +104,11 @@ Open `report/kpi_report.html` in any browser. No server required.
 │
 ├── scripts/
 │   ├── batch_eval.py          # Batch KPI evaluator
-│   └── compare_planners.py    # Dijkstra vs A* benchmark
+│   ├── benchmark_planners.py  # Planner timing benchmark
+│   ├── compare_planners.py    # Dijkstra vs A* benchmark
+│   └── download_models.py     # Fetch the G1 model assets
+│
+├── dev/                       # Debug / inspection scripts (see dev/README.md)
 │
 ├── seeds/
 │   ├── held_out.txt           # 120 unseen evaluation seeds
@@ -135,9 +141,9 @@ Open `report/kpi_report.html` in any browser. No server required.
 
 **Windows:**
 ```
-demo_dynamic.bat 42       # Moving wall obstacle — robot stops and waits
-demo_fault.bat 42         # Locked knee joint — sensor fault resilience
-demo_compare.bat 42       # Two windows: normal vs dynamic obstacle side by side
+demos\demo_dynamic.bat 42       # Moving wall obstacle — robot stops and waits
+demos\demo_fault.bat 42         # Locked knee joint — sensor fault resilience
+demos\demo_compare.bat 42       # Two windows: normal vs dynamic obstacle side by side
 ```
 
 **Linux / macOS:**
