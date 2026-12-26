@@ -43,7 +43,7 @@ make demo SEED=42
 
 **Windows:**
 ```
-demo.bat 42
+demos\demo.bat 42
 ```
 
 A MuJoCo viewer opens. The robot navigates a maze it has never seen, in real time.
@@ -89,6 +89,14 @@ Open `report/kpi_report.html` in any browser. No server required.
 ├── Makefile                   # All entry points
 ├── setup.bat / setup.sh       # One-command environment setup
 │
+├── demos/                     # Windows demo launchers (.bat), run from anywhere
+│   ├── demo.bat               # Live demo (A*)
+│   ├── demo_dijkstra.bat      # Live demo with the Dijkstra planner
+│   ├── demo_planner.bat       # Choose a planner: astar / dijkstra / wastar3 / wastar10
+│   ├── demo_dynamic.bat       # Moving wall obstacle
+│   ├── demo_fault.bat         # Locked knee joint (sensor fault)
+│   └── demo_compare.bat       # Normal vs dynamic obstacle, side by side
+│
 ├── maze/                      # Seeded procedural maze generator
 ├── navigation/                # Full navigation stack
 │   ├── occupancy_grid.py      # LiDAR-based occupancy mapping
@@ -102,7 +110,21 @@ Open `report/kpi_report.html` in any browser. No server required.
 │
 ├── scripts/
 │   ├── batch_eval.py          # Batch KPI evaluator
-│   └── compare_planners.py    # Dijkstra vs A* benchmark
+│   ├── benchmark_planners.py  # Planner timing benchmark
+│   ├── compare_planners.py    # Dijkstra vs A* benchmark
+│   └── download_models.py     # Fetch the G1 model assets
+│
+├── dev/                       # Debug / inspection scripts (see dev/README.md)
+│   ├── README.md              # What each script does
+│   ├── check_centered_path.py # Check the path stays centred in corridors
+│   ├── debug_gait.py          # Debug the kinematic gait
+│   ├── debug_planner.py       # Debug planner output
+│   ├── inspect_g1.py          # Print G1 model structure
+│   ├── inspect_joints.py      # Print joint names and limits
+│   ├── inspect_mjspec_api.py  # Explore the MuJoCo MjSpec API
+│   ├── inspect_waypoints.py   # Print solution waypoints
+│   ├── view_g1.py             # View the bare G1 model
+│   └── view_maze.py           # View a generated maze
 │
 ├── seeds/
 │   ├── held_out.txt           # 120 unseen evaluation seeds
@@ -135,9 +157,9 @@ Open `report/kpi_report.html` in any browser. No server required.
 
 **Windows:**
 ```
-demo_dynamic.bat 42       # Moving wall obstacle — robot stops and waits
-demo_fault.bat 42         # Locked knee joint — sensor fault resilience
-demo_compare.bat 42       # Two windows: normal vs dynamic obstacle side by side
+demos\demo_dynamic.bat 42       # Moving wall obstacle — robot stops and waits
+demos\demo_fault.bat 42         # Locked knee joint — sensor fault resilience
+demos\demo_compare.bat 42       # Two windows: normal vs dynamic obstacle side by side
 ```
 
 **Linux / macOS:**

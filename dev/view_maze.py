@@ -7,8 +7,8 @@ Builds seed N maze + G1 with:
   - G1 placed at maze start cell in keyframe "stand" pose
 
 Usage:
-    python scripts/view_maze.py --seed 42
-    python scripts/view_maze.py --seed 42 --grid-size 8
+    python dev/view_maze.py --seed 42
+    python dev/view_maze.py --seed 42 --grid-size 8
 
 Viewer controls (MuJoCo):
     Left-drag   : rotate  |  Right-drag : pan  |  Scroll : zoom
