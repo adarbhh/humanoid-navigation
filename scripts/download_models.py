@@ -15,6 +15,7 @@ import ssl
 import sys
 import time
 import urllib.request
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 REPO      = "google-deepmind/mujoco_menagerie"
@@ -84,6 +85,33 @@ def _sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def _required_files() -> list[str]:
+    """
+    Files that must exist for the model to load: scene.xml, g1.xml and every
+    mesh (STL) that g1.xml references. The XML files are tracked in git but the
+    meshes are not, so a fresh clone has the XMLs and no meshes.
+
+    If g1.xml is not present yet, only the two XML files are returned (the
+    download will fetch g1.xml, and the post-download check runs again).
+    """
+    required = ["scene.xml", "g1.xml"]
+    g1 = OUT_DIR / "g1.xml"
+    if not g1.exists():
+        return required
+    try:
+        root = ET.parse(g1).getroot()
+    except ET.ParseError:
+        return required  # corrupt g1.xml: force a re-download
+
+    compiler = root.find("compiler")
+    meshdir = compiler.get("meshdir", "") if compiler is not None else ""
+    for mesh in root.iter("mesh"):
+        name = mesh.get("file")
+        if name:
+            required.append(f"{meshdir}/{name}" if meshdir else name)
+    return required
+
+
 def _list_files(api_url: str) -> list[dict]:
     """Recursively list all files under a GitHub Contents API URL."""
     items = json.loads(_get_with_fallback(api_url))
@@ -99,12 +127,14 @@ def _list_files(api_url: str) -> list[dict]:
 def download():
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-    # ── Fast-path: skip network if required files already present ─────────────
-    required = ["scene.xml", "g1.xml"]
-    if all((OUT_DIR / r).exists() for r in required):
+    # ── Fast-path: skip network only if XMLs AND all meshes are present ───────
+    required = _required_files()
+    missing_now = [r for r in required if not (OUT_DIR / r).exists()]
+    if not missing_now:
         print(f"Model already present at: {OUT_DIR}")
         print(f"  (delete {OUT_DIR} and re-run to force a fresh download)")
         return
+    print(f"{len(missing_now)} required model file(s) missing - downloading ...")
 
     # ── Fetch file list ───────────────────────────────────────────────────────
     print(f"Fetching file list from {REPO}/{MODEL_DIR} ...")
@@ -170,9 +200,11 @@ def download():
         sys.exit(1)
 
     # ── Verify required files exist ───────────────────────────────────────────
-    missing = [r for r in required if not (OUT_DIR / r).exists()]
+    missing = [r for r in _required_files() if not (OUT_DIR / r).exists()]
     if missing:
-        print(f"\nERROR: Required model file(s) missing after download: {missing}")
+        print(f"\nERROR: {len(missing)} required model file(s) missing after download:")
+        for m in missing:
+            print(f"  - {m}")
         print(f"  Output directory: {OUT_DIR}")
         sys.exit(1)
 
